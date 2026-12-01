@@ -1,5 +1,19 @@
 # Test results
 
+## Day 6 – 1 December 2026
+
+- Complete Django suite: 86 tests passed, including eight URL/download tests.
+- Accepted common watch, short, embed, mobile and live links; rejected malformed
+  IDs, ambiguous IDs, foreign hosts, credentials and unsupported schemes.
+- Mocked download errors, missing/empty files and paths outside the output
+  directory. Invalid URLs were rejected before contacting the downloader.
+- Live download: `jNQXAC9IVRw`, 252182 bytes, 19.021 seconds, Opus audio only.
+  The caller's temporary directory was removed after the check.
+- Dependency consistency, PEP 8 and function-length checks passed.
+
+No API operation changed; the checklist remains at eight of nine operations.
+Transcription and combined-pipeline cleanup checks follow next.
+
 ## Day 5 – 27 November 2026
 
 | Check | Result |

@@ -138,3 +138,11 @@
   in the browser using disposable test data.
 - Updated the API checklist to eight of nine operations. Next: Day 6,
   YouTube URL validation, audio download and local transcription.
+
+## Day 6 – Audio pipeline – 1 December 2026
+
+- Added strict YouTube URL normalization and audio-only downloads with
+  controlled errors and output-path checks. Updated download dependencies.
+- Passed 86 Django tests and a live 19-second audio download. FFprobe confirmed
+  an audio-only Opus stream; temporary output was removed after the check.
+- Next: local transcription and automatic cleanup for the combined pipeline.

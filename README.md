@@ -6,7 +6,8 @@ downloaded, transcribed locally and sent to Gemini Flash to build the quiz.
 
 Status: registration, cookie authentication, refresh and logout are implemented
 and tested. Quiz models, admin, owned lists and owner-restricted detail, update
-and deletion are available. Quiz generation is still pending.
+and deletion are available. YouTube URL validation and audio downloads are
+available as pipeline helpers. Transcription and quiz generation are pending.
 
 See [Installation](#installation) to get started and the
 [development diary](DEVELOPMENT_DIARY.md) for verified progress and open work.
