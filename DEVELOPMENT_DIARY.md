@@ -143,6 +143,9 @@
 
 - Added strict YouTube URL normalization and audio-only downloads with
   controlled errors and output-path checks. Updated download dependencies.
-- Passed 86 Django tests and a live 19-second audio download. FFprobe confirmed
-  an audio-only Opus stream; temporary output was removed after the check.
-- Next: local transcription and automatic cleanup for the combined pipeline.
+- Added configurable local Whisper transcription and automatic temporary-file
+  cleanup on success and failure.
+- Passed 98 Django tests, an audio-only download check and a complete live
+  download/transcription run with the base model. Temporary audio was removed.
+- API checklist unchanged at eight of nine. Next: Gemini output validation,
+  transactional quiz creation and the remaining POST endpoint.

@@ -7,7 +7,8 @@ downloaded, transcribed locally and sent to Gemini Flash to build the quiz.
 Status: registration, cookie authentication, refresh and logout are implemented
 and tested. Quiz models, admin, owned lists and owner-restricted detail, update
 and deletion are available. YouTube URL validation and audio downloads are
-available as pipeline helpers. Transcription and quiz generation are pending.
+available with local transcription as pipeline helpers. Quiz generation is
+still pending.
 
 See [Installation](#installation) to get started and the
 [development diary](DEVELOPMENT_DIARY.md) for verified progress and open work.
@@ -168,3 +169,29 @@ postman collection run postman/quizly-quizzes.postman_collection.json --environm
 The fixture server creates two fictional owners and three quizzes in a
 fresh temporary database. Restart it before repeating the collection, which
 removes a deletion fixture. Credentials and test data are removed when it stops.
+
+## Audio and transcription
+
+Set `WHISPER_MODEL` in `.env` to select the local model (default: `base`).
+`tiny` is faster for quick checks. The first use downloads the model weights;
+later runs reuse Whisper's local cache. Transcription runs on the CPU and
+requires the globally installed FFmpeg executable. Accuracy varies with the
+recording and model size.
+
+Try the pipeline in the Django shell:
+
+```bash
+python manage.py shell
+```
+
+```python
+from quiz_app.api.utils import transcribe_youtube
+
+video_url, transcript = transcribe_youtube("https://youtu.be/jNQXAC9IVRw")
+print(video_url, transcript)
+```
+
+Supported YouTube video links are normalized to `https://www.youtube.com/watch?v=ID`.
+The helper downloads only audio, transcribes locally and removes its temporary
+directory on success or failure. Model weights stay cached outside the repository.
+Quiz creation through the API is added in the next stage.

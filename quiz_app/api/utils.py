@@ -1,9 +1,13 @@
-"""Validate YouTube links and download their audio tracks."""
+"""Validate YouTube links and produce local transcripts from their audio."""
 
 import re
 from pathlib import Path
+from shutil import which
+from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
 
+import whisper
+from django.conf import settings
 from rest_framework.exceptions import ValidationError
 from yt_dlp import YoutubeDL
 from yt_dlp.utils import DownloadError
@@ -83,3 +87,46 @@ def download_audio(url, directory):
     except (DownloadError, OSError) as error:
         message = {'url': 'Could not download video audio.'}
         raise ValidationError(message) from error
+
+
+def load_transcription_model():
+    """Require FFmpeg and load the configured Whisper model on the CPU."""
+    if not which('ffmpeg'):
+        raise ValidationError({'url': 'FFmpeg is required for transcription.'})
+    if settings.WHISPER_MODEL not in whisper.available_models():
+        raise ValidationError({'url': 'Unsupported transcription model.'})
+    try:
+        return whisper.load_model(settings.WHISPER_MODEL, device='cpu')
+    except (OSError, RuntimeError) as error:
+        message = {'url': 'Could not load the transcription model.'}
+        raise ValidationError(message) from error
+
+
+def get_transcript_text(result):
+    """Reject missing, malformed or empty transcription results."""
+    text = result.get('text') if isinstance(result, dict) else None
+    if not isinstance(text, str) or not text.strip():
+        raise ValidationError({'url': 'No speech could be transcribed.'})
+    return text.strip()
+
+
+def transcribe_audio(path):
+    """Transcribe a local audio file without uploading it to a service."""
+    if not Path(path).is_file():
+        raise ValidationError({'url': 'No audio file is available.'})
+    try:
+        model = load_transcription_model()
+        result = model.transcribe(str(path), fp16=False)
+    except (OSError, RuntimeError) as error:
+        message = {'url': 'Could not transcribe video audio.'}
+        raise ValidationError(message) from error
+    return get_transcript_text(result)
+
+
+def transcribe_youtube(url):
+    """Return the canonical URL and transcript, then remove temporary audio."""
+    canonical_url = normalize_youtube_url(url)
+    with TemporaryDirectory(prefix='quizly-audio-') as directory:
+        path = download_audio(canonical_url, directory)
+        transcript = transcribe_audio(path)
+    return canonical_url, transcript

@@ -2,17 +2,27 @@
 
 ## Day 6 – 1 December 2026
 
-- Complete Django suite: 86 tests passed, including eight URL/download tests.
+- Complete Django suite: 98 tests passed, including eight URL/download tests
+  and twelve transcription/model/cleanup tests.
 - Accepted common watch, short, embed, mobile and live links; rejected malformed
   IDs, ambiguous IDs, foreign hosts, credentials and unsupported schemes.
 - Mocked download errors, missing/empty files and paths outside the output
   directory. Invalid URLs were rejected before contacting the downloader.
+- Tested CPU model selection, missing FFmpeg/files, unsupported models,
+  model-loading and inference failures, and empty/malformed transcripts.
+- Cleanup tests used real temporary directories with replaced services:
+  success, partial download failure and transcription failure removed audio.
 - Live download: `jNQXAC9IVRw`, 252182 bytes, 19.021 seconds, Opus audio only.
-  The caller's temporary directory was removed after the check.
+- Complete live run: canonical URL, downloaded audio and local Whisper base
+  transcription produced 190 characters. Instrumented temporary-directory
+  tracking confirmed no per-video files remained. Runtime was 14.2 seconds,
+  including the initial base-model download. This checks execution and cleanup;
+  transcription quality depends on model and recording.
 - Dependency consistency, PEP 8 and function-length checks passed.
 
+The final suite replaces network/model services and requires no API key or model
+download. The separate live check used the real downloader and Whisper model.
 No API operation changed; the checklist remains at eight of nine operations.
-Transcription and combined-pipeline cleanup checks follow next.
 
 ## Day 5 – 27 November 2026
 
