@@ -149,3 +149,14 @@
   download/transcription run with the base model. Temporary audio was removed.
 - API checklist unchanged at eight of nine. Next: Gemini output validation,
   transactional quiz creation and the remaining POST endpoint.
+
+## Day 7 – Quiz content – 2 December 2026
+
+- Added configurable Gemini Flash generation with a JSON prompt, a request
+  timeout and controlled provider/network errors.
+- Validate metadata, exactly ten questions, four distinct options per question
+  and matching answers before returning content.
+- Passed 119 Django tests and 101 Postman requests with 219 assertions.
+  A live Gemini check returned ten valid questions from a short factual text.
+- Updated setup documentation. Database saving and quiz POST remain next;
+  the API checklist stays at eight of nine.

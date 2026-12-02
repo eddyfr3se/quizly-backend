@@ -1,5 +1,37 @@
 # Test results
 
+## Day 7 – 2 December 2026
+
+- Complete Django suite: 119 tests passed, including 21 new generation tests.
+- Checked plain and fenced JSON, metadata limits, exact fields, ten questions,
+  four distinct nonempty options, whitespace normalization and matching answers.
+  Rejected malformed/empty responses and invalid input before provider access.
+- Checked explicit key/model configuration, JSON response mode, the 60-second
+  timeout, disabled automatic retries and client cleanup. Replaced the provider
+  to test credential/rate-limit/service errors and transport failures without
+  exposing provider details. These tests use no network or database access.
+- Live Gemini Flash check: a short solar-system text produced ten validated
+  questions in 29.1 seconds, with a 24-character title and 91-character summary.
+  The ten correct answers matched the supplied facts on manual review. This
+  checks this sample, not the factual accuracy of future generated quizzes.
+- Re-ran all three saved Postman collections on a disposable database:
+
+  | Collection | Requests | Assertions | Failures |
+  | --- | ---: | ---: | ---: |
+  | Registration/login | 33 | 99 | 0 |
+  | Sessions | 32 | 59 | 0 |
+  | Quiz management | 36 | 61 | 0 |
+  | Total | 101 | 219 | 0 |
+
+- Django system checks, migration consistency and dependency checks passed.
+  The new modules passed PEP 8, docstring and 14-line function checks;
+  Git whitespace checks passed.
+
+The live check generated content without saving it. The API has not changed;
+Postman verifies existing operations. Transactional saving, quiz POST and the
+complete frontend creation workflow remain pending. Eight of nine API
+operations are complete. No new browser acceptance result is claimed.
+
 ## Day 6 – 1 December 2026
 
 - Complete Django suite: 98 tests passed, including eight URL/download tests

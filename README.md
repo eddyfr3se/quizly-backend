@@ -7,8 +7,9 @@ downloaded, transcribed locally and sent to Gemini Flash to build the quiz.
 Status: registration, cookie authentication, refresh and logout are implemented
 and tested. Quiz models, admin, owned lists and owner-restricted detail, update
 and deletion are available. YouTube URL validation and audio downloads are
-available with local transcription as pipeline helpers. Quiz generation is
-still pending.
+available with local transcription as pipeline helpers. Gemini quiz generation
+and response validation are available as a separate helper. Saving generated
+quizzes and creating them through the API are still pending.
 
 See [Installation](#installation) to get started and the
 [development diary](DEVELOPMENT_DIARY.md) for verified progress and open work.
@@ -116,8 +117,8 @@ Quiz lists show owners and timestamps; both lists support searching. Question
 forms require four distinct nonempty answer strings and a matching correct
 answer. Timestamps are read-only.
 
-Quizzes can be prepared incrementally in the admin. The ten-question generation
-pipeline is not implemented yet. Direct ORM writes must
+Quizzes can be prepared incrementally in the admin. Generated content is not
+saved to the database yet. Direct ORM writes must
 be validated explicitly; `save()` does not automatically call `full_clean()`.
 
 ## Tests
@@ -195,3 +196,31 @@ Supported YouTube video links are normalized to `https://www.youtube.com/watch?v
 The helper downloads only audio, transcribes locally and removes its temporary
 directory on success or failure. Model weights stay cached outside the repository.
 Quiz creation through the API is added in the next stage.
+
+## Quiz generation
+
+Set `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`. Use an available Gemini Flash
+model for your project; the model is selected explicitly without fallback.
+The helper sends the transcript to Gemini, so only use content you may share
+with that service. Each request has a 60-second timeout and no automatic retry.
+
+In the Django shell, generate quiz content from an existing transcript:
+
+```python
+from quiz_app.api.generation import generate_quiz
+
+content = generate_quiz(transcript)
+```
+
+The result contains `title`, `description` and exactly ten `questions`.
+Each question has `question_title`, four distinct nonempty `question_options`
+and an `answer` matching one option. Title and description are limited to
+255 and 150 characters. The helper trims surrounding whitespace and rejects
+invalid JSON, incomplete fields and invalid question data before returning.
+JSON responses wrapped in a single Markdown code fence are also accepted.
+
+Provider and network failures raise a controlled validation error without
+including provider details. The helper does not save database records.
+Validation checks the structure; it does not prove that every generated fact
+or correct answer matches the transcript. Transactional saving and
+`POST /api/quizzes/` follow in the next stage.

@@ -142,6 +142,8 @@ CORS_ALLOW_CREDENTIALS = True
 
 JWT_COOKIE_SECURE = not DEBUG
 WHISPER_MODEL = os.getenv('WHISPER_MODEL', 'base')
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '').strip()
+GEMINI_MODEL = os.getenv('GEMINI_MODEL', '').strip()
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=5),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
