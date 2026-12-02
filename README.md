@@ -7,9 +7,9 @@ downloaded, transcribed locally and sent to Gemini Flash to build the quiz.
 Status: registration, cookie authentication, refresh and logout are implemented
 and tested. Quiz models, admin, owned lists and owner-restricted detail, update
 and deletion are available. YouTube URL validation and audio downloads are
-available with local transcription as pipeline helpers. Gemini quiz generation
-and response validation are available as a separate helper. Saving generated
-quizzes and creating them through the API are still pending.
+available with local transcription. Quiz creation connects this pipeline to
+Gemini generation, response validation and atomic storage. All nine API
+operations are implemented; final frontend acceptance and setup review follow.
 
 See [Installation](#installation) to get started and the
 [development diary](DEVELOPMENT_DIARY.md) for verified progress and open work.
@@ -117,8 +117,8 @@ Quiz lists show owners and timestamps; both lists support searching. Question
 forms require four distinct nonempty answer strings and a matching correct
 answer. Timestamps are read-only.
 
-Quizzes can be prepared incrementally in the admin. Generated content is not
-saved to the database yet. Direct ORM writes must
+Quizzes can be prepared incrementally in the admin. API generation validates
+all ten questions before saving them together. Direct ORM writes must
 be validated explicitly; `save()` does not automatically call `full_clean()`.
 
 ## Tests
@@ -151,6 +151,10 @@ See [test results](postman/TEST_RESULTS.md) for the verified scope and counts.
 
 ## Quiz API
 
+- `POST /api/quizzes/` accepts `{"url": "https://www.youtube.com/watch?v=ID"}`
+  and returns HTTP 201 with the complete generated quiz. It downloads audio,
+  transcribes locally and generates ten questions with Gemini. The authenticated
+  account becomes the owner; client-provided content or ownership is rejected.
 - `GET /api/quizzes/` returns an array of the current user's quizzes with questions.
 - `GET /api/quizzes/{id}/` returns the owned quiz with nested questions.
 - `PATCH /api/quizzes/{id}/` accepts `title` and/or `description` and returns
@@ -158,7 +162,15 @@ See [test results](postman/TEST_RESULTS.md) for the verified scope and counts.
 - `DELETE /api/quizzes/{id}/` returns an empty HTTP 204 and deletes its questions.
 
 All operations require the access cookie. Foreign quizzes return 403; missing
-quizzes return 404. Quiz generation (`POST /api/quizzes/`) is not available yet.
+quizzes return 404. Creation rejects invalid input and expected pipeline or
+storage failures with HTTP 400. Each generated quiz and its questions are saved
+in one database transaction; a failed write rolls back the entire new quiz.
+External services run before that transaction starts. Temporary audio is removed
+after transcription, including when later generation or saving fails.
+
+The POST response includes question timestamps in addition to the usual read
+fields, matching the official creation example. Generation runs synchronously;
+its duration depends on video length, local hardware and service availability.
 
 For seeded quiz tests, start `python -m quiz_app.tests.server` in a separate
 terminal. It prints the path to a temporary environment file. Run:
@@ -170,6 +182,26 @@ postman collection run postman/quizly-quizzes.postman_collection.json --environm
 The fixture server creates two fictional owners and three quizzes in a
 fresh temporary database. Restart it before repeating the collection, which
 removes a deletion fixture. Credentials and test data are removed when it stops.
+
+The separate creation collection checks a complete creation request:
+
+```bash
+postman collection run postman/quizly-creation.postman_collection.json --environment <printed-environment-path> --timeout-request 240000 --no-report-events
+```
+
+Run it after the other collections. It requires network access, FFmpeg,
+Whisper weights and a working Gemini configuration; Gemini quota or usage
+charges may apply. It checks creation, persisted reads and ownership, then
+deletes its generated test quiz. It stops if creation fails, so later checks
+do not run with a missing quiz identifier.
+
+For repeatable integration checks without external services, start the quiz
+test server with `python -m quiz_app.tests.server --stub-generation` instead.
+This explicitly replaces audio download, transcription and the provider response
+with fixed fictional data. Validation, authentication, permissions, cleanup and
+database storage still run normally. It does not enable a mode in the normal
+application. Report these fixture runs separately from real video checks.
+The Django suite also covers service failures and transaction rollback.
 
 ## Audio and transcription
 
@@ -195,7 +227,7 @@ print(video_url, transcript)
 Supported YouTube video links are normalized to `https://www.youtube.com/watch?v=ID`.
 The helper downloads only audio, transcribes locally and removes its temporary
 directory on success or failure. Model weights stay cached outside the repository.
-Quiz creation through the API is added in the next stage.
+`POST /api/quizzes/` uses this helper before generating and saving the quiz.
 
 ## Quiz generation
 
@@ -220,7 +252,7 @@ invalid JSON, incomplete fields and invalid question data before returning.
 JSON responses wrapped in a single Markdown code fence are also accepted.
 
 Provider and network failures raise a controlled validation error without
-including provider details. The helper does not save database records.
+including provider details. The generation helper itself does not save records;
+the creation pipeline validates the complete result and saves it atomically.
 Validation checks the structure; it does not prove that every generated fact
-or correct answer matches the transcript. Transactional saving and
-`POST /api/quizzes/` follow in the next stage.
+or correct answer matches the transcript.

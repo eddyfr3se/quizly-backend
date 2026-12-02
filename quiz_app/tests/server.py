@@ -1,14 +1,18 @@
 """Run a disposable backend with quiz fixtures for API and browser checks."""
 
+import argparse
 import json
 import os
 import secrets
 import tempfile
+from contextlib import nullcontext
 from pathlib import Path
 
 import django
 from django.conf import settings
 from django.core.management import call_command
+
+from .generation import generation_fixtures
 
 
 def create_account(username):
@@ -65,16 +69,28 @@ def create_fixtures(directory):
     })
 
 
+def run_backend(directory):
+    """Migrate and serve seeded data without touching the regular database."""
+    settings.DATABASES['default']['NAME'] = str(Path(directory) / 'db.sqlite3')
+    django.setup()
+    call_command('migrate', verbosity=0)
+    create_fixtures(directory)
+    call_command('runserver', '127.0.0.1:8001', use_reloader=False)
+
+
 def main():
-    """Run the normal API with seeded data in a temporary database."""
+    """Run isolated fixtures, optionally replacing external generation IO."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--stub-generation', action='store_true',
+                        help='Use fixed audio, transcript and quiz responses.')
+    args = parser.parse_args()
+    mode = generation_fixtures if args.stub_generation else nullcontext
+    if args.stub_generation:
+        print('Generation fixtures enabled; no external services.', flush=True)
     with tempfile.TemporaryDirectory(prefix='quizly-quiz-tests-') as directory:
-        database = Path(directory) / 'db.sqlite3'
-        settings.DATABASES['default']['NAME'] = str(database)
-        django.setup()
-        call_command('migrate', verbosity=0)
-        create_fixtures(directory)
-        call_command('runserver', '127.0.0.1:8001', use_reloader=False)
+        with mode():
+            run_backend(directory)
 
 
 if __name__ == '__main__':

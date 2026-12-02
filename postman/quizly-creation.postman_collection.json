@@ -1,0 +1,891 @@
+{
+  "info": {
+    "name": "Quizly - Quiz creation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run after the other collections against python -m quiz_app.tests.server, using its temporary environment. By default the server downloads a public video, transcribes locally and calls the configured Gemini service once. Start the server with --stub-generation to replace only external IO with fixed fictional responses; this checks API integration without network, model weights or an API key. Both modes use real validation and disposable database storage. The collection deletes the created quiz. Report fixture and live runs separately."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8001/api/"
+    },
+    {
+      "key": "video_url",
+      "value": "https://www.youtube.com/watch?v=8a3r-cG8Wic"
+    }
+  ],
+  "item": [
+    {
+      "name": "Login creator",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}login/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"{{username}}\", \"password\": \"{{password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.variables.set('owner_access', pm.response.headers.all().find(h => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('access_token=')).value.split(';')[0].slice('access_token='.length));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing URL",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blank URL",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\": \"\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Null URL",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\": null}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nontext URL",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\": {}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Foreign host",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\": \"https://example.com/video\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid video ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\": \"https://youtube.com/watch?v=short\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Client owner assignment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\": \"{{video_url}}\", \"owner\": 999}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Client question assignment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\": \"{{video_url}}\", \"questions\": []}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Malformed JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unauthenticated creation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\": \"{{video_url}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Untrusted origin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          },
+          {
+            "key": "Origin",
+            "value": "https://example.org"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\": \"{{video_url}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create quiz from a video URL",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"url\": \"{{video_url}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.expect(pm.response.code, JSON.stringify(pm.response.json())).to.equal(201));",
+              "if (pm.response.code !== 201) { pm.execution.setNextRequest(null); } else {",
+              "const quiz = pm.response.json(); pm.variables.set('created_quiz_id', quiz.id);",
+              "pm.test('Exact quiz fields', () => pm.expect(Object.keys(quiz).sort()).to.eql(['id','title','description','created_at','updated_at','video_url','questions'].sort()));",
+              "pm.test('Valid metadata', () => {pm.expect(quiz.title).to.be.a('string').and.not.empty; pm.expect(quiz.title.length).to.be.at.most(255); pm.expect(quiz.description).to.be.a('string').and.not.empty; pm.expect(quiz.description.length).to.be.at.most(150);});",
+              "pm.test('Canonical video URL', () => pm.expect(quiz.video_url).to.equal(pm.variables.get('video_url')));",
+              "pm.test('Exactly ten questions', () => pm.expect(quiz.questions).to.have.lengthOf(10));",
+              "pm.test('Four distinct options and matching answers', () => quiz.questions.forEach(q => {pm.expect(q.question_title).to.be.a('string').and.not.empty; pm.expect(q.question_options).to.have.lengthOf(4); pm.expect(new Set(q.question_options).size).to.equal(4); q.question_options.forEach(o => pm.expect(o).to.be.a('string').and.not.empty); pm.expect(q.question_options).to.include(q.answer);}));",
+              "pm.test('Question IDs and timestamps', () => quiz.questions.forEach(q => {pm.expect(q.id).to.be.a('number'); pm.expect(q.created_at).to.match(/Z$/); pm.expect(q.updated_at).to.match(/Z$/);}));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read created quiz",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/{{created_quiz_id}}/"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Persisted quiz and ten questions', () => {const q=pm.response.json(); pm.expect(String(q.id)).to.equal(String(pm.variables.get('created_quiz_id'))); pm.expect(q.questions).to.have.lengthOf(10);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Created quiz in owner list",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Owner sees created quiz', () => pm.expect(pm.response.json().some(q => String(q.id) === String(pm.variables.get('created_quiz_id')))).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login second account",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}login/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"{{other_username}}\", \"password\": \"{{other_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.variables.set('other_access', pm.response.headers.all().find(h => h.key.toLowerCase() === 'set-cookie' && h.value.startsWith('access_token=')).value.split(';')[0].slice('access_token='.length));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Foreign created quiz denied",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{other_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/{{created_quiz_id}}/"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Other list hides created quiz",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{other_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('No foreign quiz in list', () => pm.expect(pm.response.json().some(q => String(q.id) === String(pm.variables.get('created_quiz_id')))).to.be.false);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete created test quiz",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/{{created_quiz_id}}/"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Created test quiz deleted",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "access_token={{owner_access}}"
+          }
+        ],
+        "url": "{{base_url}}quizzes/{{created_quiz_id}}/"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.cookies.jar().clear(pm.variables.get('base_url'), (error) => {if (error) throw error;});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

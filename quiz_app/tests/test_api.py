@@ -175,9 +175,9 @@ class QuizAPITests(APITestCase):
         self.assertEqual(self.client.get(self.url).status_code, 404)
 
     def test_unsupported_methods_do_not_add_extra_operations(self):
-        """Do not expose PUT or quiz generation before its planned stage."""
+        """Do not expose full replacement or collection updates/deletes."""
         self.assertEqual(self.client.put(self.url, {}).status_code, 405)
-        for method in ('post', 'put', 'patch', 'delete'):
+        for method in ('put', 'patch', 'delete'):
             response = getattr(self.client, method)(reverse('quiz-list'))
             self.assertEqual(response.status_code, 405)
 

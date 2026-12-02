@@ -152,11 +152,12 @@
 
 ## Day 7 – Quiz content – 2 December 2026
 
-- Added configurable Gemini Flash generation with a JSON prompt, a request
-  timeout and controlled provider/network errors.
-- Validate metadata, exactly ten questions, four distinct options per question
-  and matching answers before returning content.
-- Passed 119 Django tests and 101 Postman requests with 219 assertions.
-  A live Gemini check returned ten valid questions from a short factual text.
-- Updated setup documentation. Database saving and quiz POST remain next;
-  the API checklist stays at eight of nine.
+- Connected Gemini generation to URL-only quiz POST, server-side ownership
+  and atomic storage of the validated quiz and ten questions.
+- Passed 136 Django tests, including rollback and cleanup failures, and
+  121 Postman requests with 248 assertions; creation used fixed test responses.
+- Verified frontend creation, redirect and persisted metadata with fixtures.
+  An earlier direct Gemini check passed; the later full live run hit HTTP 503.
+- Updated docs and added an explicit offline test-server mode. All nine API
+  operations are implemented; the official POST checkbox remains open until
+  live acceptance succeeds. Next: repeat that check, then Day 8 user stories.

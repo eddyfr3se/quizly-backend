@@ -1,6 +1,56 @@
 # Test results
 
-## Day 7 – 2 December 2026
+## Day 7 – Quiz creation – 2 December 2026
+
+- Complete Django suite: 136 tests passed, including 17 new creation/storage
+  tests. These cover HTTP 201 and exact creation fields, question timestamps,
+  persisted reads, canonical URLs, ownership, authentication, trusted origins,
+  malformed input, rejected server fields and external-service failures.
+- A forced second-question write failure rolled back both the quiz and the
+  first question. An invalid final answer prevented all writes. Audio cleanup
+  passed after download, transcription, generation and storage failures.
+  Transaction tests confirmed external work happens before the atomic block.
+- Successful Postman runs:
+
+  | Collection | Requests | Assertions | Failures |
+  | --- | ---: | ---: | ---: |
+  | Registration/login | 33 | 99 | 0 |
+  | Sessions | 32 | 59 | 0 |
+  | Quiz management | 36 | 61 | 0 |
+  | Creation with fixed responses | 20 | 29 | 0 |
+  | Total | 121 | 248 | 0 |
+
+The creation run used `python -m quiz_app.tests.server --stub-generation`.
+Only external audio/transcription/provider IO was replaced; requests used real
+cookie authentication, validation, permissions and a disposable database.
+The default test server still uses real services; the normal API has no fixture
+switch. Creation checks verified saved reads, denied foreign access and cleanup
+of the created test quiz. Runtime credentials were not saved in collections.
+
+Safari checks used a separate frontend copy on port 5500 and disposable backend
+on port 8001. Invalid URLs returned 400 with a visible error. With fixed service
+responses, creation returned 201, redirected to the new quiz overview and showed
+its saved title, description and video. Reload preserved the data. The supplied
+frontend checkout and regular development database were not changed.
+
+Live acceptance remains open. The first live creation collection returned 400
+at creation and failed 12 of 29 assertions, including dependent checks with no
+created identifier. The collection now stops when creation fails. A direct
+diagnostic successfully downloaded and transcribed the public `8a3r-cG8Wic`
+video into 2631 characters in 13.0 seconds, then confirmed Gemini HTTP 503.
+A subsequent real browser attempt also failed at generation. A targeted probe
+of an offered alternate Flash model returned the same 503; local configuration
+was left unchanged. This does not establish a quota or credential cause.
+Tracked per-video audio directories were removed. The earlier successful direct
+generation check below does not establish a successful full live API workflow.
+
+All nine operations are implemented. The official POST checkbox stays unchecked
+until the real end-to-end creation check passes; eight of nine are checked.
+Migration/dependency/system checks, PEP 8 for changed modules, docstrings,
+the 14-line function limit and Git whitespace checks passed. Test browsers and
+temporary servers were closed and their disposable files removed.
+
+## Day 7 – Earlier generation-helper check – 2 December 2026
 
 - Complete Django suite: 119 tests passed, including 21 new generation tests.
 - Checked plain and fenced JSON, metadata limits, exact fields, ten questions,
@@ -27,10 +77,10 @@
   The new modules passed PEP 8, docstring and 14-line function checks;
   Git whitespace checks passed.
 
-The live check generated content without saving it. The API has not changed;
-Postman verifies existing operations. Transactional saving, quiz POST and the
-complete frontend creation workflow remain pending. Eight of nine API
-operations are complete. No new browser acceptance result is claimed.
+At this earlier checkpoint, the live check generated content without saving
+it. The API was unchanged and Postman verified existing operations. Storage,
+quiz POST and the full frontend creation workflow were still pending;
+eight of nine operations were complete. No browser check was claimed then.
 
 ## Day 6 – 1 December 2026
 

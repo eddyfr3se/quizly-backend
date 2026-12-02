@@ -1272,7 +1272,7 @@
       ]
     },
     {
-      "name": "Quiz generation still unavailable",
+      "name": "Creation rejects missing URL",
       "request": {
         "method": "POST",
         "header": [
@@ -1288,7 +1288,7 @@
         "url": "{{base_url}}quizzes/",
         "body": {
           "mode": "raw",
-          "raw": "{\"url\": \"https://www.youtube.com/watch?v=jNQXAC9IVRw\"}",
+          "raw": "{}",
           "options": {
             "raw": {
               "language": "json"
@@ -1311,7 +1311,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP 405', () => pm.response.to.have.status(405));"
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
             ]
           }
         }
