@@ -1,5 +1,63 @@
 # Test results
 
+## Day 8 – Frontend workflows – 3 December 2026
+
+The supplied frontend revision `ae8e8637e39d328e3b8a55670db77f121deffb49`
+was checked in an isolated browser. A temporary copy used port 5500 and pointed
+to a disposable backend on port 8001. The supplied checkout and regular
+development database were preserved. Creation below used fixed external-service
+responses; authentication, validation, permissions and storage were real.
+
+| Workflow | Observed result |
+| --- | --- |
+| Registration | Fictional account created; redirect to login |
+| Login | HTTP 200; library opened; both auth cookies HttpOnly and SameSite=Lax |
+| Failed login | Wrong password returned 401, showed an error and set no access cookie |
+| Automatic refresh | Removing only the test access cookie produced GET 401, refresh 200 and retried GET 200 without a login redirect |
+| Logout | HTTP 200, both cookies removed and login opened; later library and refresh requests returned 401 and redirected to login |
+| Invalid URL | HTTP 400 and visible error; later fixture creation still worked |
+| Fixture creation | HTTP 201; canonical video URL, ten persisted questions and detail redirect |
+| Owned library | The new account saw its own three test quizzes, not the other owners' fixtures |
+| Detail and video | Saved metadata and the matching YouTube embed loaded |
+| Metadata autosave | Keyboard-triggered title/description PATCH requests returned 200; reload retained both edits |
+| Date groups | Today's quiz and yesterday's fixture appeared in separate groups; an eight-day-old quiz appeared only in the full list |
+| Playing | Ten questions, no advance without selection, no previous-question underflow; saved answers restored on backward navigation |
+| Evaluation | Deliberately wrong answers 2 and 7 produced 8/10 and 80.0%; answer view showed eight correct and two wrong |
+| Correct answers and restart | Two correction rows showed the correct option; restart cleared selections and returned to question one |
+| Reload during play | Returned to question one without selections; game progress is page-local |
+| Back to quiz view | Failed: requested `/api/quizzes/null/`, received 404 and returned to the library |
+| Deletion | HTTP 204 and removal from the full list; database inspection confirmed the ten questions were deleted and other fixtures remained |
+
+The back-navigation defect is in the supplied frontend's
+[`backToOverview()`](https://github.com/Developer-Akademie-Backendkurs/project.Quizly/blob/ae8e8637e39d328e3b8a55670db77f121deffb49/shared/js/quiz.js#L241).
+On the normal playing URL, it initializes the ID to `null` and reads the real
+query parameter only in the all-quizzes mode. The backend correctly rejects
+the malformed identifier. No extra backend route was added to accommodate it,
+and the original frontend was not modified.
+
+The real creation collection was attempted once before using fixtures. Its
+creation request hit the client timeout (`--timeout-request 240000`); HTTP 201
+was not observed and no new quiz was present when the test database was
+inspected. This does not identify which external stage caused the delay and
+does not establish another Gemini 503. Day 7's confirmed 503 is historical
+evidence. The official POST checkbox remains open; eight of nine are checked.
+
+Regression: 136 Django tests passed. All four saved Postman collections passed:
+33/99 registration/login, 32/59 sessions, 36/61 quiz management and 20/29
+fixture creation (requests/assertions), totaling 121 requests and 248 assertions.
+The creation collection was repeated after its small error-reporting fix and
+again passed all 20 requests and 29 assertions; those repeats are not added to
+the regression total. A deliberate refused-connection probe retained the
+expected request/HTTP failure, stopped after one request and produced no JSON
+parse error or dependent request. Missing responses are no longer parsed as
+quiz JSON. No backend application change was justified by these checks.
+
+Django system, migration and dependency checks passed. The test browser and
+both temporary servers were closed; their frontend copies, databases and
+the copied fixture credential file were removed. The existing development
+server was left running. No complete frontend acceptance is claimed while
+the back-navigation defect and real creation check remain open.
+
 ## Day 7 – Quiz creation – 2 December 2026
 
 - Complete Django suite: 136 tests passed, including 17 new creation/storage

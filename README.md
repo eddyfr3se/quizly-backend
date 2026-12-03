@@ -256,3 +256,14 @@ including provider details. The generation helper itself does not save records;
 the creation pipeline validates the complete result and saves it atomically.
 Validation checks the structure; it does not prove that every generated fact
 or correct answer matches the transcript.
+
+## Known limitations
+
+- Full live video-to-quiz acceptance remains open. Creation and frontend
+  integration were also checked with explicitly fixed service responses;
+  see [test results](postman/TEST_RESULTS.md) for the separate outcomes.
+- The supplied frontend keeps quiz answers in page memory. Reloading resets
+  the current game; no backend endpoint stores playing progress.
+- Its normal quiz page's back control requests a `null` quiz identifier and
+  falls back to the library. This needs a frontend correction; the backend
+  returns the expected 404. The supplied frontend checkout is unchanged.

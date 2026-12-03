@@ -604,8 +604,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP 201', () => pm.expect(pm.response.code, JSON.stringify(pm.response.json())).to.equal(201));",
-              "if (pm.response.code !== 201) { pm.execution.setNextRequest(null); } else {",
+              "const receivedStatus = pm.response && pm.response.code;",
+              "pm.test('HTTP 201', () => pm.expect(receivedStatus, 'Creation must return HTTP 201').to.equal(201));",
+              "if (receivedStatus !== 201) { pm.execution.setNextRequest(null); } else {",
               "const quiz = pm.response.json(); pm.variables.set('created_quiz_id', quiz.id);",
               "pm.test('Exact quiz fields', () => pm.expect(Object.keys(quiz).sort()).to.eql(['id','title','description','created_at','updated_at','video_url','questions'].sort()));",
               "pm.test('Valid metadata', () => {pm.expect(quiz.title).to.be.a('string').and.not.empty; pm.expect(quiz.title.length).to.be.at.most(255); pm.expect(quiz.description).to.be.a('string').and.not.empty; pm.expect(quiz.description.length).to.be.at.most(150);});",

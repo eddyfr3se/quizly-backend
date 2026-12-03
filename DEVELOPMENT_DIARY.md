@@ -161,3 +161,14 @@
 - Updated docs and added an explicit offline test-server mode. All nine API
   operations are implemented; the official POST checkbox remains open until
   live acceptance succeeds. Next: repeat that check, then Day 8 user stories.
+
+## Day 8 – Frontend checks – 3 December 2026
+
+- Checked registration, login, automatic cookie refresh, logout, metadata
+  autosave and date groups using isolated data and a frontend copy.
+- Played ten fixture questions: 8/10 and 80% matched the expected result;
+  answer review, corrections, restart and cascading deletion worked.
+- Passed 136 Django tests and 121 Postman requests with 248 assertions.
+  Fixed the creation collection's handling of missing responses.
+- Recorded a supplied-frontend back-navigation defect and a live creation
+  timeout. Full live acceptance remains open; details are in the test report.
