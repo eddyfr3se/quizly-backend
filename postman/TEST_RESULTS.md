@@ -1,5 +1,27 @@
 # Test results
 
+## Day 9 – API regression and live creation – 4 December 2026
+
+- Matched all nine documented methods and paths to Django views. The regression
+  covered request fields, responses, invalid input, cookie authentication,
+  ownership and missing quizzes where applicable.
+- All 136 Django tests passed, including edits to quiz metadata and individual
+  questions through the Django admin forms. All four Postman collections passed
+  121 requests and 248 assertions against an isolated backend. That run
+  replaced audio download, transcription and provider output for creation.
+- A separate Django API client request on a temporary database used the real
+  YouTube video `8a3r-cG8Wic`, Whisper and Gemini. Download took 6.9 seconds,
+  transcription 4.5 seconds and generation 12.3 seconds. The API returned 201,
+  saved one quiz for the authenticated owner and stored all ten questions.
+  A subsequent detail request returned 200 with all ten questions.
+- Checked off creation in the official API documentation and confirmed all
+  nine checkboxes after reloading Safari. The Day 8 frontend back-navigation
+  defect remains documented.
+- PEP 8, Django system checks, migration consistency, dependency checks and
+  Git whitespace checks passed. Handwritten classes and functions have
+  docstrings, and the longest function spans 14 lines. Removed two unused
+  scaffold view modules.
+
 ## Day 8 – Frontend workflows – 3 December 2026
 
 The supplied frontend revision `ae8e8637e39d328e3b8a55670db77f121deffb49`

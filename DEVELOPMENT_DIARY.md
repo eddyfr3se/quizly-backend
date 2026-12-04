@@ -172,3 +172,12 @@
   Fixed the creation collection's handling of missing responses.
 - Recorded a supplied-frontend back-navigation defect and a live creation
   timeout. Full live acceptance remains open; details are in the test report.
+
+## Day 9 – API regression and code review – 4 December 2026
+
+- Verified all nine API operations against the endpoint documentation.
+  A real YouTube request returned 201 and saved ten readable questions.
+- Passed 136 Django tests and 121 Postman requests with 248 assertions.
+  Admin tests confirmed edits to both quizzes and individual questions.
+- Removed unused view stubs and checked PEP 8, docstrings and the 14-line
+  function limit. Confirmed nine of nine API checkboxes in Safari.

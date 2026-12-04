@@ -259,9 +259,9 @@ or correct answer matches the transcript.
 
 ## Known limitations
 
-- Full live video-to-quiz acceptance remains open. Creation and frontend
-  integration were also checked with explicitly fixed service responses;
-  see [test results](postman/TEST_RESULTS.md) for the separate outcomes.
+- Real video-to-quiz creation passed in an isolated backend on 4 December.
+  The broader frontend check used fixed service responses. See the
+  [test results](postman/TEST_RESULTS.md) for both runs.
 - The supplied frontend keeps quiz answers in page memory. Reloading resets
   the current game; no backend endpoint stores playing progress.
 - Its normal quiz page's back control requests a `null` quiz identifier and
