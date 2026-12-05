@@ -8,15 +8,15 @@ Status: registration, cookie authentication, refresh and logout are implemented
 and tested. Quiz models, admin, owned lists and owner-restricted detail, update
 and deletion are available. YouTube URL validation and audio downloads are
 available with local transcription. Quiz creation connects this pipeline to
-Gemini generation, response validation and atomic storage. All nine API
-operations are implemented; final frontend acceptance and setup review follow.
+Gemini generation, response validation and atomic storage. The test report
+records verification of all nine API operations.
 
 See [Installation](#installation) to get started and the
 [development diary](DEVELOPMENT_DIARY.md) for verified progress and open work.
 
 ## Requirements
 
-- Python 3.12 (the version used for local setup and Whisper practice)
+- Python 3.12
 - FFmpeg installed globally (required by yt-dlp and Whisper)
 - deno (JavaScript runtime used by yt-dlp)
 - A Gemini API key from https://ai.google.dev/
@@ -30,6 +30,8 @@ brew install ffmpeg python@3.12 deno
 ## Installation
 
 ```bash
+git clone https://github.com/eddyfr3se/quizly-backend.git
+cd quizly-backend
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -42,8 +44,9 @@ Generate a Django secret key and put it into `.env` in double quotes:
 python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
 ```
 
-Add your Gemini API key to `.env` as well. Django loads `.env`
-automatically; keep this file private.
+Add your Gemini API key to `.env` to generate quizzes from videos. Local setup,
+authentication and the automated Django tests also work with the example key.
+Django loads `.env` automatically. Keep this file private.
 
 Create the database tables:
 
@@ -101,8 +104,6 @@ defines the requests, responses and permissions used for acceptance checks.
 Each login has a small server-side session record. Its identifier is included
 in both signed tokens. Logout removes this record, so all access tokens from
 that login are rejected immediately, including tokens issued by refresh.
-After upgrading from the initial cookie-login implementation, run migrations
-and log in again; older tokens have no session record.
 
 ## Quiz administration
 

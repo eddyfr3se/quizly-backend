@@ -181,3 +181,12 @@
   Admin tests confirmed edits to both quizzes and individual questions.
 - Removed unused view stubs and checked PEP 8, docstrings and the 14-line
   function limit. Confirmed nine of nine API checkboxes in Safari.
+
+## Day 10 – Final setup check – 5 December 2026
+
+- Installed dependencies and applied migrations in a fresh public clone.
+  Verified HTTP startup, the admin login page and the cookie session flow.
+- Passed 136 Django tests and 121 Postman requests with 248 assertions.
+  The creation collection used fixed service responses.
+- Clarified setup instructions, removed redundant scaffold comments and
+  verified the public submission link.

@@ -1,5 +1,19 @@
 # Test results
 
+## Day 10 – Fresh install – 5 December 2026
+
+- Cloned the public GitHub repository, created a Python 3.12 environment,
+  installed the pinned dependencies and migrated an empty SQLite database.
+  The startup check used the example configuration with a new Django key.
+- The running server returned 200 for the admin login page. Registration,
+  login, the owned quiz list, invalid URL handling, token refresh and logout
+  returned the expected statuses. The quiz list returned 401 after logout.
+- All 136 Django tests and all four Postman collections passed from the
+  fresh setup. Postman ran 121 requests with 248 assertions. Its creation
+  run used fixed service responses. The real-video result is recorded on Day 9.
+- Dependency, migration, Django system, PEP 8 and Git whitespace checks
+  passed. The submission repository is public and uses `main`.
+
 ## Day 9 – API regression and live creation – 4 December 2026
 
 - Matched all nine documented methods and paths to Django views. The regression
